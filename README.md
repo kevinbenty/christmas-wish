@@ -1,6 +1,6 @@
 # 🎄 Christmas Wish
 
-A realistic 3D animated Christmas card you can send as a link. The recipient taps a gift box at the foot of a Christmas tree. The lid flies off in a burst of golden light, the tree's lights switch on, the star ignites, and the camera pulls back over a snowy village of log cabins with smoking chimneys under the northern lights. Their name and your message appear, a music-box "Silent Night" plays, and tapping the sky launches fireworks.
+A realistic 3D animated Christmas card you can send as a link. The recipient taps a gift box at the foot of a Christmas tree. The lid flies off in a burst of golden light, the tree's lights switch on, the star ignites, and the camera pulls back over a snowy village of log cabins with smoking chimneys under the northern lights. Santa's sleigh and reindeer fly past the moon, a snowman stands by the path, and the viewer can drag to look around. Their name and your message appear, a music-box "Silent Night" plays, and tapping the sky launches fireworks.
 
 Built with three.js (loaded from a CDN) with bloom lighting, real-time shadows and GPU snowfall. Works on phones and desktops.
 
