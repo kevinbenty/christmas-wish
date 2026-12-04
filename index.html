@@ -165,7 +165,7 @@
     <h3 class="goldtext">Send a Christmas wish</h3>
     <p class="sub">Write a few words and share your personal link.</p>
     <label for="fTo">Their name</label>
-    <input id="fTo" maxlength="40" placeholder="Anna" autocomplete="off">
+    <input id="fTo" maxlength="40" placeholder="Amal" autocomplete="off">
     <label for="fFrom">Your name</label>
     <input id="fFrom" maxlength="40" placeholder="Kevin" autocomplete="off">
     <label for="fMsg">Your message <span style="opacity:.6;letter-spacing:.1em">(optional)</span></label>
@@ -199,15 +199,15 @@ const track = (() => {
     const s = document.createElement('script');
     s.async = true; s.src = 'https://gc.zgo.at/count.js';
     s.dataset.goatcounter = `https://${GC_CODE}.goatcounter.com/count`;
-    s.onload = () => queue.splice(0).forEach(f => f());
+    s.onload = () => { if (window.goatcounter.count) queue.splice(0).forEach(f => f()); };
     document.head.appendChild(s);
   }
   return (what, detail = WHO) => {
     const key = `${what}: ${detail}`;
     if (sent.has(key)) return; sent.add(key);
     if (!live) { if (window.__trackLog) window.__trackLog.push(key); return; }
-    const go = () => window.goatcounter.count({ path: key, title: what, event: true });
-    window.goatcounter.count ? go() : queue.push(go);
+    const go = () => { try { window.goatcounter.count({ path: key, title: what, event: true }); } catch {} };
+    if (window.goatcounter.count) go(); else queue.push(go);
   };
 })();
 track('Opened link');

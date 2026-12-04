@@ -10,11 +10,11 @@ Add these to the end of the URL:
 
 | Parameter | Meaning | Example |
 |-----------|---------|---------|
-| `to` | Recipient's name | `?to=Anna` |
+| `to` | Recipient's name | `?to=Amal` |
 | `from` | Your name | `&from=Kevin` |
 | `msg` | Custom message (optional, max 280 chars) | `&msg=Have%20a%20lovely%20Christmas!` |
 
-Example: `https://<your-username>.github.io/christmas-wish/?to=Anna&from=Kevin`
+Example: `https://<your-username>.github.io/christmas-wish/?to=Amal&from=Kevin`
 
 Or open the page, tap **Send your own wish**, fill in the names and copy or WhatsApp the link.
 
