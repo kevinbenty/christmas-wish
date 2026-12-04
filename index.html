@@ -240,7 +240,7 @@ letters.forEach((ch, i) => {
 });
 if (letters.length > 11) nameEl.style.fontSize = `clamp(1.6rem, ${Math.max(4.5, 95 / letters.length)}vw, 3.4rem)`;
 $('#msg').textContent = MSG;
-$('#from').textContent = FROM ? `With love, ${FROM}` : '';
+$('#from').textContent = FROM ? `With regards, ${FROM}` : '';
 (() => {
   const now = new Date(), y = now.getMonth() === 11 && now.getDate() > 25 ? now.getFullYear() + 1 : now.getFullYear();
   const days = Math.round((new Date(y, 11, 25) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
