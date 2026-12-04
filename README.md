@@ -1,6 +1,8 @@
 # 🎄 Christmas Wish
 
-An animated Christmas card you can send as a link. The recipient taps a gift box, it bursts open, a tree grows and lights up, Santa's sleigh flies across the moon, fireworks go off, and "Jingle Bells" plays (synthesised in the browser).
+A 3D animated Christmas card you can send as a link. The recipient taps a gift box at the foot of a Christmas tree. The lid flies off in a burst of golden light, the tree's lights switch on, the star ignites, and the camera pulls back over a snowy village under the northern lights. Their name and your message appear, a music-box "Silent Night" plays, and tapping the sky launches fireworks.
+
+Built with three.js (loaded from a CDN) with bloom lighting, real-time shadows and GPU snowfall. Works on phones and desktops.
 
 ## Personalise a link
 
