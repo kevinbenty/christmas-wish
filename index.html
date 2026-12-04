@@ -188,6 +188,30 @@ const clean = (s, n) => Array.from((s || '').trim()).slice(0, n).join('');
 const TO = clean(P.get('to'), 40), FROM = clean(P.get('from'), 40);
 const MSG = clean(P.get('msg'), 280) || 'Wishing you a season filled with warmth, light and quiet wonder, and a new year that brings you everything you hope for.';
 
+/* ---------- visit tracking (GoatCounter: free, no cookies) ---------- */
+const GC_CODE = 'kevinwish';  // your GoatCounter code, e.g. 'kevinwish' for kevinwish.goatcounter.com
+const WHO = (TO || 'no name') + (FROM ? ` (from ${FROM})` : '');
+const track = (() => {
+  const sent = new Set(), queue = [];
+  const live = GC_CODE && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (live) {
+    window.goatcounter = { no_onload: true };
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = `https://${GC_CODE}.goatcounter.com/count`;
+    s.onload = () => queue.splice(0).forEach(f => f());
+    document.head.appendChild(s);
+  }
+  return (what, detail = WHO) => {
+    const key = `${what}: ${detail}`;
+    if (sent.has(key)) return; sent.add(key);
+    if (!live) { if (window.__trackLog) window.__trackLog.push(key); return; }
+    const go = () => window.goatcounter.count({ path: key, title: what, event: true });
+    window.goatcounter.count ? go() : queue.push(go);
+  };
+})();
+track('Opened link');
+
 /* ---------- text ---------- */
 if (TO) { $('#introName').textContent = TO; document.title = `A Christmas Wish for ${TO}`; }
 else { $('.introTop .eyebrow').textContent = 'A gift awaits'; $('#introName').textContent = 'For you'; }
@@ -230,20 +254,23 @@ $('#make').addEventListener('click', () => {
   if (!fTo.value && FROM) fTo.value = FROM;
   if (!fFrom.value && TO) fFrom.value = TO;
   refresh(); panel.classList.add('show');
+  track('Opened Send a wish');
 });
 $('#close').addEventListener('click', () => panel.classList.remove('show'));
 panel.addEventListener('click', e => { if (e.target === panel) panel.classList.remove('show'); });
 const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1900); };
+const newWish = () => (fTo.value.trim() || 'no name') + (fFrom.value.trim() ? ` (from ${fFrom.value.trim()})` : '');
 const shareText = () => `${fTo.value.trim() ? fTo.value.trim() + ', I' : 'I'} sent you a Christmas gift 🎁 Open it here:`;
 $('#copy').addEventListener('click', async () => {
   const url = buildLink();
   try { await navigator.clipboard.writeText(url); }
   catch { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   toast('Link copied');
+  track('Made a new wish (copied link)', newWish());
 });
-$('#wa').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(shareText() + ' ' + buildLink()), '_blank', 'noopener'));
+$('#wa').addEventListener('click', () => (track('Made a new wish (WhatsApp)', newWish()), window.open('https://wa.me/?text=' + encodeURIComponent(shareText() + ' ' + buildLink()), '_blank', 'noopener')));
 $('#share').addEventListener('click', async () => {
-  if (navigator.share) { try { await navigator.share({ title: 'A Christmas Wish', text: shareText(), url: buildLink() }); } catch {} }
+  if (navigator.share) { track('Made a new wish (shared)', newWish()); try { await navigator.share({ title: 'A Christmas Wish', text: shareText(), url: buildLink() }); } catch {} }
   else $('#copy').click();
 });
 $('#preview').addEventListener('click', () => window.open(buildLink(), '_blank', 'noopener'));
@@ -1171,6 +1198,7 @@ async function main() {
     ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1), camera);
     const t = camera.position.clone().add(ray.ray.direction.clone().multiplyScalar(48));
     launch(t.x, Math.max(landscape ? 14 : 10, t.y), Math.min(t.z, -18));
+    track('Launched fireworks');
   }
   const user = { yaw: 0, pitch: 0, ty: 0, tp: 0, last: 0 };
   let drag = null;
@@ -1194,6 +1222,8 @@ async function main() {
     opened = true; openT = clock.elapsedTime;
     $('#intro').classList.add('gone');
     Music.start();
+    track('Opened the gift');
+    setTimeout(() => track('Stayed 1 minute'), 60000);
   }
   $('#intro').addEventListener('click', openGift);
   $('#intro').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); } });
