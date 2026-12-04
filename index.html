@@ -185,7 +185,7 @@
 const $ = s => document.querySelector(s);
 const P = new URLSearchParams(location.search);
 const clean = (s, n) => Array.from((s || '').trim()).slice(0, n).join('');
-const TO = clean(P.get('to'), 40), FROM = clean(P.get('from'), 40);
+const TO = clean(P.get('to'), 40) || 'Amal', FROM = clean(P.get('from'), 40);
 const MSG = clean(P.get('msg'), 280) || 'Wishing you a season filled with warmth, light and quiet wonder, and a new year that brings you everything you hope for.';
 
 /* ---------- visit tracking (GoatCounter: free, no cookies) ---------- */
