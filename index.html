@@ -212,6 +212,20 @@ const track = (() => {
 })();
 track('Opened link');
 
+/* ---------- approximate city from IP (no popup, no key) ---------- */
+(async () => {
+  const apis = [
+    ['https://ipwho.is/', d => d.success !== false && [d.city, d.region, d.country_code].filter(Boolean).join(', ')],
+    ['https://ipapi.co/json/', d => !d.error && [d.city, d.region, d.country_code].filter(Boolean).join(', ')],
+  ];
+  for (const [url, pick] of apis) {
+    try {
+      const place = pick(await fetch(url).then(r => r.json()));
+      if (place) { track('Location', `${place} — ${WHO}`); return; }
+    } catch {}
+  }
+})();
+
 /* ---------- text ---------- */
 if (TO) { $('#introName').textContent = TO; document.title = `A Christmas Wish for ${TO}`; }
 else { $('.introTop .eyebrow').textContent = 'A gift awaits'; $('#introName').textContent = 'For you'; }
