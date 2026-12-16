@@ -103,6 +103,17 @@
   @keyframes gbob{50%{margin-top:-6px}}
   #gFade{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity 1.2s ease;background:radial-gradient(ellipse at 50% 60%,#fff6ee 0%,#ffd6e2 45%,#f3a9c0 100%)}
   #gFade.on{opacity:1}
+  #kLabel{position:fixed;z-index:5;left:0;top:0;padding:7px 13px 8px;border-radius:999px;background:rgba(12,18,44,.6);border:1px solid rgba(233,207,138,.6);color:#f6e3b4;font:500 .62rem Montserrat,sans-serif;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .8s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #kLabel::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:rgba(233,207,138,.6);border-bottom:0}
+  #kLabel.show{opacity:1;animation:gbob 2s ease-in-out infinite;animation-delay:.6s}
+  #kCard{position:fixed;z-index:40;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);width:min(420px,calc(100vw - 32px));transform:translate(-50%,14px);padding:22px 26px 20px;border-radius:18px;text-align:center;background:rgba(14,18,38,.72);border:1px solid rgba(233,207,138,.45);color:#f3ead6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity 1.2s ease,transform 1.2s ease}
+  #kCard.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  @media (min-aspect-ratio:1/1){#kCard{left:28px;top:84px;bottom:auto;width:min(380px,34vw);transform:translate(0,-14px)}#kCard.on{transform:none}}
+  #kCard .k0{margin:0 0 10px;font:500 .6rem Montserrat,sans-serif;letter-spacing:.38em;text-transform:uppercase;color:#e9c98a}
+  #kCard .k1{margin:0;font:italic 400 1.15rem/1.45 'Cormorant Garamond',serif}
+  #kCard .k2{margin:14px 0 0;font:italic 500 1.35rem 'Cormorant Garamond',serif;color:#f6dc9a}
+  #kCard .k3{margin:4px 0 0;font:400 .72rem Montserrat,sans-serif;letter-spacing:.18em;color:rgba(243,234,214,.7)}
+  #kClose{position:absolute;top:8px;right:10px;width:30px;height:30px;border:0;background:none;color:rgba(243,234,214,.7);font-size:20px;cursor:pointer}
 
   /* panel */
   #panel{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,4,12,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}
@@ -158,8 +169,16 @@
 </div>
 
 <div id="gLabel">Open me</div>
+<div id="kLabel">Open me</div>
+<div id="kCard" role="dialog" aria-label="A star for your home">
+  <button id="kClose" aria-label="Close">×</button>
+  <p class="k0">A star for your home</p>
+  <p class="k1">May your home glow like this all Christmas: good food, long rests, and everyone you love around the table.</p>
+  <p class="k2">Merry Christmas, <span id="kTo"></span></p>
+  <p class="k3" id="kFrom"></p>
+</div>
 <div id="gFade"></div>
-<div id="hint">Tap the pink present · Drag to spin 360° · Pinch to zoom · Tap the sky for fireworks</div>
+<div id="hint">Tap the glowing presents · Drag to spin 360° · Pinch to zoom · Tap the sky for fireworks</div>
 <div class="ctl" id="ctlL">
   <button class="icon" id="mute" aria-label="Mute music"><svg viewBox="0 0 24 24" id="sndIcon"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a10 10 0 010 14"/></svg></button>
   <button class="icon" id="replay" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.5 9.5 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg></button>
@@ -249,6 +268,8 @@ letters.forEach((ch, i) => {
 if (letters.length > 11) nameEl.style.fontSize = `clamp(1.6rem, ${Math.max(4.5, 95 / letters.length)}vw, 3.4rem)`;
 $('#msg').textContent = MSG;
 $('#from').textContent = FROM ? `With regards, ${FROM}` : '';
+$('#kTo').textContent = TO;
+$('#kFrom').textContent = FROM ? `with regards, ${FROM}` : '';
 (() => {
   const now = new Date(), y = now.getMonth() === 11 && now.getDate() > 25 ? now.getFullYear() + 1 : now.getFullYear();
   const days = Math.round((new Date(y, 11, 25) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
@@ -795,8 +816,7 @@ async function main() {
     const bw = bow(rw * 2.4, rib); bw.position.y = h; g.add(bw);
     return g;
   }
-  [[-1.3, 1.25, .5, .42, .5, paper('plaid', '#123d2a', '#0a2418'), ribbonGold, .4], 
-   [-.6, 1.8, .36, .3, .36, paper('stars', '#16244d', '#d6b25e'), ribbonIvory, .8], [.9, 1.8, .32, .26, .32, paper('dots', '#c7a24f', '#f6ecd3', { metalness: .55, roughness: .35 }), ribbonIvory, .2],
+  [[-.6, 1.8, .36, .3, .36, paper('stars', '#16244d', '#d6b25e'), ribbonIvory, .8], [.9, 1.8, .32, .26, .32, paper('dots', '#c7a24f', '#f6ecd3', { metalness: .55, roughness: .35 }), ribbonIvory, .2],
    [-1.75, .15, .55, .36, .48, paper('dots', '#7a0c1a', '#d9b25e'), ribbonGold, 1.1], [1.8, -.2, .44, .5, .44, paper('plaid', '#5c0a14', '#2a0408'), ribbonGold, -.7],
    [.2, 1.6, .26, .2, .26, paper('stripes', '#e9e1cf', '#1e5a3a'), ribbonGold, -.4]].forEach(([x, z, w, h, d, mat, rib, ry]) => {
     const p = present(w, h, d, mat, rib); p.position.set(x, 0, z); p.rotation.y = ry; p.userData.w = 0; scene.add(p); smallPresents.push(p);
@@ -812,6 +832,51 @@ async function main() {
   const gGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(2.2, 1.15, 1.35), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   gGlow.position.y = GG.h + .12; gGlow.scale.setScalar(1.2); gGift.add(gGlow);
   const gLight = new THREE.PointLight('#ffb3c6', 0, 3.5, 2); gLight.position.y = GG.h + .35; gGift.add(gLight);
+
+  // the star present: a Kerala paper star (nakshatram) rises out of it while jasmine petals fall
+  const KS = { w: .46, h: .4, t0: 0 };
+  const kGift = new THREE.Group(); kGift.position.set(-1.3, 0, 1.25); kGift.rotation.y = .4; scene.add(kGift);
+  const kPaper = paper('stars', '#13204a', '#e9cf8a');
+  { const b = new THREE.Mesh(new RoundedBoxGeometry(KS.w, KS.h, KS.w, 4, .02), kPaper); b.position.y = KS.h / 2; b.castShadow = b.receiveShadow = true; kGift.add(b); ribbonBands(kGift, KS.w, KS.h, KS.w, ribbonGold); }
+  const kLid = new THREE.Group(); kLid.position.y = KS.h; kGift.add(kLid);
+  { const LH = .1, LS = KS.w * 1.06; const b = new THREE.Mesh(new RoundedBoxGeometry(LS, LH, LS, 4, .015), kPaper); b.position.y = LH / 2; b.castShadow = true; kLid.add(b); const rw = ribbonBands(kLid, LS, LH, LS, ribbonGold); const bw = bow(rw * 2.6, ribbonGold); bw.position.y = LH; kLid.add(bw); }
+  const kGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(2.4, 1.7, .8), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  kGlow.position.y = KS.h + .12; kGlow.scale.setScalar(1.2); kGift.add(kGlow);
+  const kLight = new THREE.PointLight('#ffd28a', 0, 3.5, 2); kLight.position.y = KS.h + .35; kGift.add(kLight);
+
+  const kStar = new THREE.Group(); kStar.visible = false; scene.add(kStar);
+  const kTails = [];
+  let kStarLight, kStarMat;
+  {
+    const star = (R, r) => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, rr = i % 2 ? r : R; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } sh.closePath(); return sh; };
+    const geo = new THREE.ExtrudeGeometry(star(.46, .19), { depth: .16, bevelEnabled: true, bevelThickness: .05, bevelSize: .03, bevelSegments: 2 }); geo.center();
+    kStarMat = new THREE.MeshStandardMaterial({ color: '#d92a37', emissive: '#ff4a2e', emissiveIntensity: .9, roughness: .85 });
+    kStar.add(new THREE.Mesh(geo, kStarMat));
+    kStar.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: '#ffd27a' })));
+    const ig = new THREE.ShapeGeometry(star(.27, .11)), im = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2.1, .9), toneMapped: false, side: THREE.DoubleSide });
+    [-.141, .141].forEach(z => { const m = new THREE.Mesh(ig, im); m.position.z = z; kStar.add(m); });
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(2.6, 1.3, .7), transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    halo.scale.setScalar(2.1); kStar.add(halo);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 4, 5), new THREE.MeshBasicMaterial({ color: '#2a2018' })); cord.position.y = .46 + 2; kStar.add(cord);
+    const cols = ['#e2333f', '#ffd27a', '#fff6e8', '#2f8f5b', '#ffd27a'];
+    [2, 3].forEach(k => {
+      const a = Math.PI / 2 + k * Math.PI * 2 / 5, px = Math.cos(a) * .46, py = Math.sin(a) * .46;
+      for (let i = 0; i < 6; i++) {
+        const h = .5 + rnd() * .35, g = new THREE.PlaneGeometry(.032, h); g.translate(0, -h / 2, 0);
+        const c = cols[i % cols.length];
+        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .35, roughness: .9, side: THREE.DoubleSide }));
+        m.position.set(px + (i - 2.5) * .022, py + .02, (rnd() - .5) * .05); m.userData.ph = rnd() * 6.28; kStar.add(m); kTails.push(m);
+      }
+    });
+    kStarLight = new THREE.PointLight('#ff9a5a', 0, 7, 2); kStar.add(kStarLight);
+  }
+  const jasTex = canvasTex(64, 64, (g) => { g.translate(32, 32); g.fillStyle = '#fffaf0'; for (let k = 0; k < 5; k++) { g.rotate(Math.PI * 2 / 5); g.beginPath(); g.ellipse(0, -13, 7, 12, 0, 0, 7); g.fill(); } g.fillStyle = '#f1dc8a'; g.beginPath(); g.arc(0, 0, 4, 0, 7); g.fill(); });
+  const NJ = 140, jasPos = new Float32Array(NJ * 3), jasSeed = new Float32Array(NJ * 3);
+  const jasGeo = new THREE.BufferGeometry(); jasGeo.setAttribute('position', new THREE.BufferAttribute(jasPos, 3));
+  const kJas = new THREE.Points(jasGeo, new THREE.PointsMaterial({ map: jasTex, size: .11, transparent: true, depthWrite: false, alphaTest: .25 }));
+  kJas.visible = false; kJas.frustumCulled = false; scene.add(kJas);
+  const jasReset = (i, top) => { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 1.6; jasPos[i * 3] = kGift.position.x + Math.cos(a) * r; jasPos[i * 3 + 1] = top ? 2.6 + rnd() * .8 : rnd() * 3.2; jasPos[i * 3 + 2] = kGift.position.z + Math.sin(a) * r; jasSeed[i * 3] = .25 + rnd() * .3; jasSeed[i * 3 + 1] = rnd() * 6.28; jasSeed[i * 3 + 2] = .5 + rnd(); };
+  for (let i = 0; i < NJ; i++) jasReset(i, false);
 
   // hero gift
   const GS = .78, GH = GS * .78;
@@ -1233,6 +1298,7 @@ async function main() {
     if (!opened || clock.elapsedTime - openT < 5) return;
     ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1), camera);
     if (ray.intersectObject(gGift, true).length) { openGarden(); return; }
+    if (ray.intersectObject(kGift, true).length || (kStar.visible && ray.intersectObject(kStar, true).length)) { openStar(); return; }
     const hp = ray.intersectObjects(smallPresents, true)[0];
     if (hp) { let o = hp.object; while (o.parent && o.parent !== scene) o = o.parent; o.userData.w = 1; toastHint(); return; }
     const t = camera.position.clone().add(ray.ray.direction.clone().multiplyScalar(48));
@@ -1272,10 +1338,23 @@ async function main() {
   canvas.addEventListener('pointermove', e => {
     if (ptrs.size || !opened || e.pointerType !== 'mouse') return;
     ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1), camera);
-    canvas.style.cursor = !GG.t0 && ray.intersectObjects([gGift, ...smallPresents], true).length ? 'pointer' : 'grab';
+    canvas.style.cursor = !GG.t0 && ray.intersectObjects([gGift, kGift, ...(kStar.visible ? [kStar] : []), ...smallPresents], true).length ? 'pointer' : 'grab';
   });
   let hintT = 0;
-  function toastHint() { const el = $('#gLabel'); el.textContent = 'Not this one… try the pink present'; clearTimeout(hintT); hintT = setTimeout(() => { el.textContent = 'Open me'; }, 2200); }
+  function toastHint() { const el = $('#gLabel'); el.textContent = 'Not this one… try a glowing one'; clearTimeout(hintT); hintT = setTimeout(() => { el.textContent = 'Open me'; }, 2200); }
+  function openStar() {
+    if (KS.t0) { $('#kCard').classList.add('on'); return; }
+    KS.t0 = clock.elapsedTime;
+    track('Opened the star present');
+    Music.bells(3);
+    const c1 = new THREE.Color(2.8, 2.0, .9), c2 = new THREE.Color(2.6, 1.0, .7), wp = kGift.position;
+    for (let i = 0; i < 360; i++) {
+      const a = rnd() * 6.28, up = 1.2 + rnd() * 3.2, out = .3 + rnd() * 1.2;
+      near.spawn(wp.x + (rnd() - .5) * .3, KS.h + .05, wp.z + (rnd() - .5) * .3, Math.cos(a) * out, up, Math.sin(a) * out, i % 3 ? c1 : c2, .3 + rnd() * .3, 1.5, 1.1);
+    }
+    setTimeout(() => $('#kCard').classList.add('on'), 3000);
+  }
+  $('#kClose').addEventListener('click', () => $('#kCard').classList.remove('on'));
   function openGarden() {
     if (GG.t0) return;
     GG.t0 = clock.elapsedTime;
@@ -1366,6 +1445,34 @@ async function main() {
         gGlow.material.opacity = .5 + e * 1.4; gGlow.scale.setScalar(1.2 + e * 3.5);
         gLight.intensity = 1.5 + e * 7;
       }
+      if (!KS.t0) {
+        const pulse = .5 + .5 * Math.sin(t * 2.6 + 1.6), on = ready ? smooth(7, 9, u) : 0;
+        kGlow.material.opacity = on * (.22 + pulse * .3); kGlow.scale.setScalar(1.1 + pulse * .2);
+        kLight.intensity = on * (.5 + pulse * 1.1);
+        kLid.position.y = KS.h + on * Math.max(0, Math.sin(t * 2.6 + 1.6)) ** 10 * .05;
+      } else {
+        const o = t - KS.t0, e = eout(clamp(o / .9));
+        kLid.position.set(-e * .35, KS.h + e * 1.1 - o * o * .25, -e * .3); kLid.rotation.set(-e * 1.3, 0, e * 1.9); kLid.visible = o < 2;
+        kGlow.material.opacity = Math.max(.25, .5 + e * 1.2 - smooth(1.5, 4, o) * 1.2); kGlow.scale.setScalar(1.2 + e * 2.5);
+        kLight.intensity = Math.max(.6, 1.5 + e * 6 - smooth(1.5, 4, o) * 6);
+        const r = eio(clamp((o - .4) / 2.8)), sc = (.15 + .85 * eout(clamp((o - .3) / 1.5))) * 1.4;
+        kStar.visible = true;
+        kStar.position.set(kGift.position.x, KS.h + .25 + r * 2.15 + Math.sin(t * 1.1) * .04, kGift.position.z);
+        kStar.scale.setScalar(sc); kStar.rotation.y = t * .45; kStar.rotation.z = Math.sin(t * .8) * .05;
+        const fl = .92 + Math.sin(t * 7.3) * .04 + Math.sin(t * 13.1) * .03;
+        kStarLight.intensity = 4 * r * fl; kStarMat.emissiveIntensity = .7 + .4 * r * fl;
+        for (const m of kTails) { m.rotation.z = Math.sin(t * 1.6 + m.userData.ph) * .18; m.rotation.x = Math.sin(t * 1.25 + m.userData.ph * 1.7) * .14; }
+        if (o > 1.2) {
+          kJas.visible = true; kJas.material.opacity = smooth(1.2, 3, o);
+          for (let i = 0; i < NJ; i++) {
+            jasPos[i * 3 + 1] -= dt * jasSeed[i * 3];
+            jasPos[i * 3] += Math.sin(t * jasSeed[i * 3 + 2] + jasSeed[i * 3 + 1]) * dt * .12;
+            jasPos[i * 3 + 2] += Math.cos(t * jasSeed[i * 3 + 2] * .8 + jasSeed[i * 3 + 1]) * dt * .1;
+            if (jasPos[i * 3 + 1] < terrain(jasPos[i * 3], jasPos[i * 3 + 2]) + .02) jasReset(i, true);
+          }
+          jasGeo.attributes.position.needsUpdate = true;
+        }
+      }
       for (const p of smallPresents) if (p.userData.w > .001) { p.userData.w *= .94; p.rotation.z = Math.sin(t * 30) * .08 * p.userData.w; }
       const lab = $('#gLabel');
       if (ready && u > 10 && !GG.t0) {
@@ -1374,6 +1481,13 @@ async function main() {
         lab.style.transform = `translate(${(tmp.x * .5 + .5) * W}px, ${(-tmp.y * .5 + .5) * H}px) translate(-50%, -100%)`;
         lab.classList.toggle('show', vis);
       } else lab.classList.remove('show');
+      const klab = $('#kLabel');
+      if (ready && u > 10 && !KS.t0) {
+        tmp.set(kGift.position.x, KS.h + .55, kGift.position.z).project(camera);
+        const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
+        klab.style.transform = `translate(${(tmp.x * .5 + .5) * W}px, ${(-tmp.y * .5 + .5) * H}px) translate(-50%, -100%)`;
+        klab.classList.toggle('show', vis);
+      } else klab.classList.remove('show');
     }
 
     /* gift */
