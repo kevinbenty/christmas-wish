@@ -25,3 +25,8 @@ Or open the page, tap **Send your own wish**, fill in the names and copy or What
 3. After a minute the site is live at `https://<your-username>.github.io/christmas-wish/`.
 
 Single file (`index.html`), no build step, no dependencies.
+
+## The garden present
+One present under the tree is pink and glows. Tapping it opens `garden/`, a 3D flower garden where fireflies write the recipient's name at night.
+
+The garden is based on [Her Garden](https://github.com/Argupta99/creative-code-reels/tree/main/her-garden) by Arpita Tech AI ([@arpita_techai](https://instagram.com/arpita_techai)), adapted to play once, take the names from the link and link back to the card.
