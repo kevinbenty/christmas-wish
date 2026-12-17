@@ -32,14 +32,18 @@ One present under the tree is pink and glows. Tapping it opens `garden/`, a 3D f
 The garden is based on [Her Garden](https://github.com/Argupta99/creative-code-reels/tree/main/her-garden) by Arpita Tech AI ([@arpita_techai](https://instagram.com/arpita_techai)), adapted to play once, take the names from the link and link back to the card.
 
 ## The bouquet present
-The pink dotted present with the red ribbon, at the front of the tree, opens `bouquet/`: a rotating bouquet of lilies and roses drawn in coloured letters, with a blue morpho butterfly, and the recipient's name.
+The pink dotted present with the red ribbon, at the front of the tree, opens right there in the scene: a bouquet of lilies and roses drawn in coloured letters, with a blue morpho butterfly, rises out of the box and keeps turning above it, and a card with the recipient's name appears.
 
 The animation is `bouquet.mp4`, rendered from `render/lily_bouquet.py` (based on the original script by halilcolak.dev):
 
 ```
 cd render
 pip install -r requirements.txt
-python lily_bouquet.py --scale 1 --export web    # writes render/video/lily_bouquet.mp4
+python lily_bouquet.py --scale 1 --export web --card    # writes render/video/lily_bouquet.mp4
 ```
 
-Copy the result over `bouquet.mp4` to change it.
+`--card` leaves out the text and the close-ups. The card uses the video cropped to the bouquet:
+
+```
+ffmpeg -i render/video/lily_bouquet.mp4 -vf "crop=1080:1400:0:200,scale=720:934" -c:v libx264 -crf 25 -pix_fmt yuv420p -movflags +faststart -an bouquet.mp4
+```

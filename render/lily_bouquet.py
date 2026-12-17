@@ -73,6 +73,8 @@ MORPHO_LIGHT, MORPHO_BLUE, MORPHO_EDGE = (120, 222, 255), (26, 120, 246), (22, 3
 DUST_COLOR = (150, 226, 255)
 
 USERNAME = "merry christmas"
+SHOW_HUD = True
+CLOSEUPS = True
 HUD_SIZE = 25
 HUD_MARGIN = 56
 HUD_COLOR = (190, 190, 190)
@@ -710,7 +712,7 @@ class Scene:
         self.detail = min(1.0, max(PREVIEW_DETAIL, self.detail * change))
 
     def closeness(self, phase: float, t: float) -> float:
-        if t < 1:
+        if t < 1 or not CLOSEUPS:
             return 0.0
         begin, full, leave, end = CLOSEUP_TIMES
         u = phase / TAU
@@ -924,7 +926,8 @@ class Painter:
         self.canvas.blit(self.mask, (0, 0), special_flags=pygame.BLEND_RGB_MAX)
         if dots is not None:
             self.scene.intro.draw(self.canvas, *dots)
-        self._draw_hud(angle, bloom, int((char != self.blank).sum()))
+        if SHOW_HUD:
+            self._draw_hud(angle, bloom, int((char != self.blank).sum()))
         return self.canvas
 
     def _draw_hud(self, angle: float, bloom: float, letters: int) -> None:
@@ -1085,7 +1088,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Dönen lilyum buketi ve mavi kelebek")
     parser.add_argument("--scale", type=float, default=VIDEO_SCALE, help="tuval ölçeği (2 = 4K)")
     parser.add_argument("--export", choices=tuple(Exporter.MODES), help="tam döngüyü kaydet ve çık")
+    parser.add_argument("--card", action="store_true", help="no text and no close-ups (for the 3D card)")
     args = parser.parse_args()
+    if args.card:
+        global SHOW_HUD, CLOSEUPS
+        SHOW_HUD = CLOSEUPS = False
     if not 0.2 <= args.scale <= 4.0:
         parser.error("--scale 0.2 ile 4 arasında olmalı")
     width, height = (2 * round(v * args.scale / 2) for v in (WIDTH, HEIGHT))
