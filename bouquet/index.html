@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Bouquet rendered from render/lily_bouquet.py, based on the original script by halilcolak.dev -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A bouquet for you</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💐</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #050505; color: #fff; }
+  #fadeIn { position: fixed; inset: 0; z-index: 9; background: #050505; pointer-events: none; transition: opacity 1.4s ease; }
+  #fadeIn.gone { opacity: 0; }
+  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #050505; }
+  .top {
+    position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 26px); text-align: center;
+    pointer-events: none; opacity: 0; transform: translateY(10px); filter: blur(6px);
+    transition: opacity 1.6s ease, transform 1.6s ease, filter 1.6s ease;
+  }
+  .top.on { opacity: 1; transform: none; filter: none; }
+  .eyebrow { margin: 0; font: 500 .62rem Montserrat, sans-serif; letter-spacing: .38em; text-transform: uppercase; color: rgba(255, 200, 225, .75); }
+  .name { margin: 8px 0 0; font: italic 400 clamp(2rem, 8vw, 3.4rem)/1.1 'Cormorant Garamond', serif; text-shadow: 0 2px 20px rgba(255, 120, 180, .35); }
+  .from { margin: 6px 0 0; font: italic 500 clamp(1.1rem, 4.4vw, 1.5rem) 'Cormorant Garamond', serif; color: #f6dc9a; }
+  #back {
+    position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 22px);
+    padding: 12px 18px; border-radius: 999px; border: 1px solid rgba(227, 189, 114, .5);
+    background: rgba(10, 16, 34, .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: #fbecc4; font: 500 .68rem Montserrat, sans-serif; letter-spacing: .22em; text-transform: uppercase;
+    text-decoration: none; white-space: nowrap; opacity: 0; transition: opacity 1.2s ease;
+  }
+  #back.on { opacity: 1; }
+  #tap { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; border: 0; background: rgba(0, 0, 0, .4); color: #fbecc4; font: 500 .8rem Montserrat, sans-serif; letter-spacing: .3em; text-transform: uppercase; cursor: pointer; }
+</style>
+</head>
+<body>
+<video id="v" src="../bouquet.mp4" muted playsinline autoplay preload="auto"></video>
+<div class="top" id="top">
+  <p class="eyebrow">A bouquet for</p>
+  <p class="name" id="to">you</p>
+  <p class="from" id="from"></p>
+</div>
+<a id="back" href="../">&larr; Back to the tree</a>
+<button id="tap" type="button">Tap to play</button>
+<div id="fadeIn"></div>
+<script>
+  const P = new URLSearchParams(location.search);
+  const to = (P.get('to') || '').trim().slice(0, 40);
+  const from = (P.get('from') || '').trim().slice(0, 40);
+  if (to) document.getElementById('to').textContent = to;
+  if (from) document.getElementById('from').textContent = 'with love, ' + from;
+  document.getElementById('back').href = '../' + (P.toString() ? '?' + P.toString() : '');
+
+  const v = document.getElementById('v'), tap = document.getElementById('tap');
+  const LOOP_FROM = 4.0;   // the intro plays once, then the rotation loops
+  v.addEventListener('ended', () => { v.currentTime = LOOP_FROM; v.play(); });
+  const start = () => v.play().then(() => { tap.style.display = 'none'; }).catch(() => { tap.style.display = 'flex'; });
+  tap.addEventListener('click', start);
+  start();
+
+  requestAnimationFrame(() => document.getElementById('fadeIn').classList.add('gone'));
+  setTimeout(() => document.getElementById('top').classList.add('on'), 4500);
+  setTimeout(() => document.getElementById('back').classList.add('on'), 7000);
+</script>
+</body>
+</html>

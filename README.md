@@ -30,3 +30,16 @@ Single file (`index.html`), no build step, no dependencies.
 One present under the tree is pink and glows. Tapping it opens `garden/`, a 3D flower garden where fireflies write the recipient's name at night.
 
 The garden is based on [Her Garden](https://github.com/Argupta99/creative-code-reels/tree/main/her-garden) by Arpita Tech AI ([@arpita_techai](https://instagram.com/arpita_techai)), adapted to play once, take the names from the link and link back to the card.
+
+## The bouquet present
+The pink dotted present with the red ribbon, at the front of the tree, opens `bouquet/`: a rotating bouquet of lilies and roses drawn in coloured letters, with a blue morpho butterfly, and the recipient's name.
+
+The animation is `bouquet.mp4`, rendered from `render/lily_bouquet.py` (based on the original script by halilcolak.dev):
+
+```
+cd render
+pip install -r requirements.txt
+python lily_bouquet.py --scale 1 --export web    # writes render/video/lily_bouquet.mp4
+```
+
+Copy the result over `bouquet.mp4` to change it.
