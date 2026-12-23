@@ -41,3 +41,6 @@ pip install -r requirements.txt
 python ice_flower.py --video ice_flower_full.mp4
 ffmpeg -i ice_flower_full.mp4 -vf "fps=30,scale=720:1280:flags=lanczos" -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart -an iceflower.mp4
 ```
+
+## The wish present
+The green present with gold dots opens a box asking what the recipient would like for Christmas. "Send" opens WhatsApp with the wish typed in, addressed to `WISH_NUMBER` in `index.html`. It only appears on cards from Kevin (or with no sender name).

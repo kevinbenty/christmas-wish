@@ -127,6 +127,24 @@
   #iceView .k2{margin:12px 0 0;font:italic 500 1.3rem 'Cormorant Garamond',serif;color:#d8ecff}
   #iceView .k3{margin:3px 0 0;font:400 .7rem Montserrat,sans-serif;letter-spacing:.18em;color:rgba(234,243,255,.7)}
   #iceClose{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(190,225,255,.4);background:rgba(3,8,20,.45);color:#eaf3ff;font-size:19px;cursor:pointer}
+  #wLabel{position:fixed;z-index:5;left:0;top:0;padding:7px 13px 8px;border-radius:999px;background:rgba(6,30,20,.62);border:1px solid rgba(227,194,110,.6);color:#f3e6bf;font:500 .62rem Montserrat,sans-serif;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .8s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #wLabel::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:rgba(227,194,110,.6);border-bottom:0}
+  #wLabel.show{opacity:1;animation:gbob 2s ease-in-out infinite;animation-delay:.3s}
+  #wishView{position:fixed;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,10,8,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .9s ease}
+  #wishView.on{opacity:1;pointer-events:auto}
+  #wishView .wbox{position:relative;width:min(440px,100%);padding:26px 26px 22px;border-radius:18px;text-align:center;background:rgba(10,32,24,.88);border:1px solid rgba(227,194,110,.5);color:#f4ecd6;transform:translateY(14px);transition:transform .9s ease}
+  #wishView.on .wbox{transform:none}
+  #wishView .k0{margin:0 0 10px;font:500 .6rem Montserrat,sans-serif;letter-spacing:.38em;text-transform:uppercase;color:#e3c26e}
+  #wishView .wq{margin:0 0 16px;font:italic 500 1.5rem/1.25 'Cormorant Garamond',serif}
+  #wishText{width:100%;box-sizing:border-box;resize:none;padding:12px 14px;border-radius:12px;border:1px solid rgba(227,194,110,.45);background:rgba(255,255,255,.06);color:#fff;font:400 .95rem/1.45 Montserrat,sans-serif;outline:none}
+  #wishText:focus{border-color:#e3c26e}
+  #wishErr{min-height:1em;margin:6px 0 0;font:500 .72rem Montserrat,sans-serif;color:#ffb3a8}
+  #wishSend{margin-top:8px;padding:13px 22px;border-radius:999px;border:0;background:#25d366;color:#08311a;font:600 .78rem Montserrat,sans-serif;letter-spacing:.06em;cursor:pointer}
+  #wishSend:hover{background:#3ee07a}
+  #wishView .wnote{margin:12px 0 0;font:400 .66rem/1.5 Montserrat,sans-serif;color:rgba(244,236,214,.6)}
+  #wishSent{margin:10px 0 0;font:italic 500 1.05rem 'Cormorant Garamond',serif;color:#e3c26e;opacity:0;transition:opacity .8s}
+  #wishSent.on{opacity:1}
+  #wishClose{position:absolute;top:8px;right:10px;width:30px;height:30px;border:0;background:none;color:rgba(244,236,214,.7);font-size:20px;cursor:pointer}
   #kClose,#bClose{position:absolute;top:8px;right:10px;width:30px;height:30px;border:0;background:none;color:rgba(243,234,214,.7);font-size:20px;cursor:pointer}
 
   /* panel */
@@ -185,6 +203,19 @@
 <div id="gLabel">Open me</div>
 <div id="kLabel">Open me</div>
 <div id="bLabel">Open me</div>
+<div id="wLabel">Make a wish</div>
+<div id="wishView" role="dialog" aria-label="Make a Christmas wish">
+  <div class="wbox">
+    <button id="wishClose" aria-label="Close">×</button>
+    <p class="k0">Your turn</p>
+    <p class="wq">What would you like for Christmas<span id="wishTo"></span>?</p>
+    <textarea id="wishText" maxlength="400" rows="3" placeholder="A book, a trip, a surprise…"></textarea>
+    <p id="wishErr" role="alert"></p>
+    <button id="wishSend">Send to <span id="wishFrom">Kevin</span> on WhatsApp</button>
+    <p class="wnote">Opens WhatsApp with your wish typed in. Nothing is sent until you press send there.</p>
+    <p id="wishSent">Now press send in WhatsApp 🎄</p>
+  </div>
+</div>
 <div id="iceView" role="dialog" aria-label="An ice flower for you">
   <div class="ifr">
     <video id="iceVid" src="iceflower.mp4" muted playsinline loop preload="none"></video>
@@ -297,6 +328,8 @@ $('#msg').textContent = MSG;
 $('#from').textContent = FROM ? `With regards, ${FROM}` : '';
 $('#kTo').textContent = TO;
 $('#bTo').textContent = TO;
+$('#wishTo').textContent = TO ? `, ${TO}` : '';
+$('#wishFrom').textContent = FROM || 'Kevin';
 $('#kFrom').textContent = FROM ? `with regards, ${FROM}` : '';
 $('#bFrom').textContent = $('#kFrom').textContent;
 (() => {
@@ -884,6 +917,19 @@ async function main() {
   bGlow.position.y = BQ.h + .12; bGlow.scale.setScalar(1.2); bGift.add(bGlow);
   const bLight = new THREE.PointLight('#a8d8ff', 0, 3.5, 2); bLight.position.y = BQ.h + .35; bGift.add(bLight);
 
+  // the wish present: opens a box where the recipient writes what they'd like for Christmas and sends it on WhatsApp
+  const WISH_NUMBER = '917736515275';
+  const wishOn = !FROM || FROM.toLowerCase() === 'kevin';   // only on Kevin's own cards
+  const WQ = { w: .4, h: .36, t0: 0 };
+  const wGift = new THREE.Group(); wGift.position.set(-1.75, 0, 2.5); wGift.rotation.y = .5; wGift.visible = wishOn; scene.add(wGift);
+  const wPaper = paper('dots', '#0f4a33', '#e3c26e');
+  { const b = new THREE.Mesh(new RoundedBoxGeometry(WQ.w, WQ.h, WQ.w, 4, .02), wPaper); b.position.y = WQ.h / 2; b.castShadow = b.receiveShadow = true; wGift.add(b); ribbonBands(wGift, WQ.w, WQ.h, WQ.w, ribbonGold); }
+  const wLid = new THREE.Group(); wLid.position.y = WQ.h; wGift.add(wLid);
+  { const LH = .09, LS = WQ.w * 1.06; const b = new THREE.Mesh(new RoundedBoxGeometry(LS, LH, LS, 4, .015), wPaper); b.position.y = LH / 2; b.castShadow = true; wLid.add(b); const rw = ribbonBands(wLid, LS, LH, LS, ribbonGold); const bw = bow(rw * 2.6, ribbonGold); bw.position.y = LH; wLid.add(bw); }
+  const wGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(1.6, 2.2, 1.0), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  wGlow.position.y = WQ.h + .12; wGlow.scale.setScalar(1.1); wGift.add(wGlow);
+  const wLight = new THREE.PointLight('#c8f0a0', 0, 3.2, 2); wLight.position.y = WQ.h + .3; wGift.add(wLight);
+
   const iceVid = $('#iceVid');
 
   const kStar = new THREE.Group(); kStar.visible = false; scene.add(kStar);
@@ -1336,14 +1382,26 @@ async function main() {
   addEventListener('pointermove', e => { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1; });
   addEventListener('deviceorientation', e => { if (e.gamma != null) { mouse.tx = clamp(e.gamma / 30, -1, 1); mouse.ty = clamp((e.beta - 45) / 30, -1, 1); } });
   const ray = new THREE.Raycaster();
+  // the nearest solid, visible present under the pointer (glow sprites and flown-off lids never catch a tap)
+  function pickPresent() {
+    const roots = [gGift, bGift, wGift, kGift, kStar, ...smallPresents];
+    for (const h of ray.intersectObjects(roots, true)) {
+      if (!h.object.isMesh) continue;
+      let o = h.object, shown = true;
+      while (o) { if (!o.visible) { shown = false; break; } if (roots.includes(o)) break; o = o.parent; }
+      if (shown && o) return o;
+    }
+    return null;
+  }
   function fireAt(e) {
     if (!opened || clock.elapsedTime - openT < 5) return;
     ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1), camera);
-    if (ray.intersectObject(gGift, true).length) { openGarden(); return; }
-    if (ray.intersectObject(bGift, true).length) { openBouquet(); return; }
-    if (ray.intersectObject(kGift, true).length || (kStar.visible && ray.intersectObject(kStar, true).length)) { openStar(); return; }
-    const hp = ray.intersectObjects(smallPresents, true)[0];
-    if (hp) { let o = hp.object; while (o.parent && o.parent !== scene) o = o.parent; o.userData.w = 1; toastHint(); return; }
+    const hit = pickPresent();
+    if (hit === gGift) { openGarden(); return; }
+    if (hit === bGift) { openBouquet(); return; }
+    if (hit === wGift) { openWish(); return; }
+    if (hit === kGift || hit === kStar) { openStar(); return; }
+    if (hit) { hit.userData.w = 1; toastHint(); return; }
     const t = camera.position.clone().add(ray.ray.direction.clone().multiplyScalar(48));
     launch(t.x, Math.max(landscape ? 14 : 10, t.y), Math.min(t.z, -18));
     track('Launched fireworks');
@@ -1381,7 +1439,7 @@ async function main() {
   canvas.addEventListener('pointermove', e => {
     if (ptrs.size || !opened || e.pointerType !== 'mouse') return;
     ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1), camera);
-    canvas.style.cursor = !GG.t0 && ray.intersectObjects([gGift, kGift, ...(BQ.t0 ? [] : [bGift]), ...(kStar.visible ? [kStar] : []), ...smallPresents], true).length ? 'pointer' : 'grab';
+    canvas.style.cursor = !GG.t0 && pickPresent() ? 'pointer' : 'grab';
   });
   let hintT = 0;
   function toastHint() { const el = $('#gLabel'); el.textContent = 'Not this one… try a glowing one'; clearTimeout(hintT); hintT = setTimeout(() => { el.textContent = 'Open me'; }, 2200); }
@@ -1413,6 +1471,33 @@ async function main() {
     setTimeout(() => $('#gFade').classList.add('on'), 1300);
     setTimeout(() => { location.href = 'garden/?' + q.toString(); }, 2500);
   }
+  function openWish() {
+    closeIce(); $('#kCard').classList.remove('on');
+    if (!WQ.t0) {
+      WQ.t0 = clock.elapsedTime;
+      track('Opened the wish present');
+      Music.bells(3);
+      const c1 = new THREE.Color(1.6, 2.4, 1.0), c2 = new THREE.Color(2.8, 2.2, 1.0), wp = wGift.position;
+      for (let i = 0; i < 320; i++) {
+        const a = rnd() * 6.28, up = 1.2 + rnd() * 3.2, out = .3 + rnd() * 1.2;
+        near.spawn(wp.x + (rnd() - .5) * .3, WQ.h + .05, wp.z + (rnd() - .5) * .3, Math.cos(a) * out, up, Math.sin(a) * out, i % 2 ? c1 : c2, .3 + rnd() * .3, 1.5, 1.1);
+      }
+    }
+    setTimeout(() => { $('#wishView').classList.add('on'); setTimeout(() => $('#wishText').focus({ preventScroll: true }), 700); }, WQ.t0 === clock.elapsedTime ? 1300 : 0);
+  }
+  function closeWish() { $('#wishView').classList.remove('on'); }
+  $('#wishClose').addEventListener('click', closeWish);
+  $('#wishView').addEventListener('click', e => { if (e.target.id === 'wishView') closeWish(); });
+  $('#wishText').addEventListener('input', () => { $('#wishErr').textContent = ''; });
+  $('#wishSend').addEventListener('click', () => {
+    const w = $('#wishText').value.trim();
+    if (!w) { $('#wishErr').textContent = 'Write a wish first'; $('#wishText').focus(); return; }
+    const msg = `Hi ${FROM || 'Kevin'}! This Christmas I'd love: ${w} \u{1F384}`;
+    track('Sent a wish on WhatsApp');
+    window.open('https://wa.me/' + WISH_NUMBER + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    $('#wishSent').classList.add('on');
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('#wishView').classList.contains('on')) closeWish(); });
   function showIce() { $('#kCard').classList.remove('on'); $('#iceView').classList.add('on'); iceVid.play().catch(() => {}); }
   function closeIce() { $('#iceView').classList.remove('on'); setTimeout(() => { if (!$('#iceView').classList.contains('on')) iceVid.pause(); }, 900); }
   function openBouquet() {
@@ -1506,6 +1591,26 @@ async function main() {
         gLid.position.set(e * .35, GG.h + e * 1.1 - o * o * .25, -e * .3); gLid.rotation.set(-e * 1.3, 0, -e * 1.9); gLid.visible = o < 2;
         gGlow.material.opacity = .5 + e * 1.4; gGlow.scale.setScalar(1.2 + e * 3.5);
         gLight.intensity = 1.5 + e * 7;
+      }
+      if (wishOn) {
+        if (!WQ.t0) {
+          const pulse = .5 + .5 * Math.sin(t * 2.6 + 4.6), on = ready ? smooth(7, 9, u) : 0;
+          wGlow.material.opacity = on * (.22 + pulse * .3); wGlow.scale.setScalar(1.05 + pulse * .2);
+          wLight.intensity = on * (.5 + pulse * 1.1);
+          wLid.position.y = WQ.h + on * Math.max(0, Math.sin(t * 2.6 + 4.6)) ** 10 * .05;
+        } else {
+          const o = t - WQ.t0, e = eout(clamp(o / .9));
+          wLid.position.set(-e * .3, WQ.h + e * 1.1 - o * o * .25, e * .3); wLid.rotation.set(e * 1.2, 0, e * 1.7); wLid.visible = o < 2;
+          wGlow.material.opacity = Math.max(.35, .5 + e * 1.2 - smooth(1.5, 4, o) * 1.2); wGlow.scale.setScalar(1.1 + e * 2.2);
+          wLight.intensity = Math.max(.7, 1.5 + e * 6 - smooth(1.5, 4, o) * 6);
+        }
+        const wlab = $('#wLabel');
+        if (ready && u > 10 && !WQ.t0) {
+          tmp.set(wGift.position.x, WQ.h + .2, wGift.position.z).project(camera);
+          const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
+          wlab.style.transform = `translate(${(tmp.x * .5 + .5) * W}px, ${(-tmp.y * .5 + .5) * H}px) translate(-50%, -100%)`;
+          wlab.classList.toggle('show', vis);
+        } else wlab.classList.remove('show');
       }
       if (!BQ.t0) {
         const pulse = .5 + .5 * Math.sin(t * 2.6 + 3.2), on = ready ? smooth(7, 9, u) : 0;
