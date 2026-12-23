@@ -139,8 +139,11 @@
   #wishText{width:100%;box-sizing:border-box;resize:none;padding:12px 14px;border-radius:12px;border:1px solid rgba(227,194,110,.45);background:rgba(255,255,255,.06);color:#fff;font:400 .95rem/1.45 Montserrat,sans-serif;outline:none}
   #wishText:focus{border-color:#e3c26e}
   #wishErr{min-height:1em;margin:6px 0 0;font:500 .72rem Montserrat,sans-serif;color:#ffb3a8}
-  #wishSend{margin-top:8px;padding:13px 22px;border-radius:999px;border:0;background:#25d366;color:#08311a;font:600 .78rem Montserrat,sans-serif;letter-spacing:.06em;cursor:pointer}
-  #wishSend:hover{background:#3ee07a}
+  #wishSend{margin-top:8px;padding:13px 22px;border-radius:999px;border:0;background:#e3c26e;color:#1d2a14;font:600 .78rem Montserrat,sans-serif;letter-spacing:.06em;cursor:pointer}
+  #wishSend:hover{background:#f0d58c}
+  #wishSend:disabled{opacity:.55;cursor:default}
+  #wishWa{display:block;margin:12px auto 0;padding:11px 20px;border-radius:999px;border:0;background:#25d366;color:#08311a;font:600 .74rem Montserrat,sans-serif;cursor:pointer}
+  #wishWa[hidden]{display:none}
   #wishView .wnote{margin:12px 0 0;font:400 .66rem/1.5 Montserrat,sans-serif;color:rgba(244,236,214,.6)}
   #wishSent{margin:10px 0 0;font:italic 500 1.05rem 'Cormorant Garamond',serif;color:#e3c26e;opacity:0;transition:opacity .8s}
   #wishSent.on{opacity:1}
@@ -211,9 +214,10 @@
     <p class="wq">What would you like for Christmas<span id="wishTo"></span>?</p>
     <textarea id="wishText" maxlength="400" rows="3" placeholder="A book, a trip, a surprise…"></textarea>
     <p id="wishErr" role="alert"></p>
-    <button id="wishSend">Send to <span id="wishFrom">Kevin</span> on WhatsApp</button>
-    <p class="wnote">Opens WhatsApp with your wish typed in. Nothing is sent until you press send there.</p>
-    <p id="wishSent">Now press send in WhatsApp 🎄</p>
+    <button id="wishSend">Send to <span id="wishFrom">Kevin</span></button>
+    <button id="wishWa" hidden>Send on WhatsApp instead</button>
+    <p class="wnote">Your wish and your name on this card go to <span id="wishFrom2">Kevin</span> by email.</p>
+    <p id="wishSent" role="status"></p>
   </div>
 </div>
 <div id="iceView" role="dialog" aria-label="An ice flower for you">
@@ -329,7 +333,7 @@ $('#from').textContent = FROM ? `With regards, ${FROM}` : '';
 $('#kTo').textContent = TO;
 $('#bTo').textContent = TO;
 $('#wishTo').textContent = TO ? `, ${TO}` : '';
-$('#wishFrom').textContent = FROM || 'Kevin';
+$('#wishFrom').textContent = $('#wishFrom2').textContent = FROM || 'Kevin';
 $('#kFrom').textContent = FROM ? `with regards, ${FROM}` : '';
 $('#bFrom').textContent = $('#kFrom').textContent;
 (() => {
@@ -918,7 +922,8 @@ async function main() {
   const bLight = new THREE.PointLight('#a8d8ff', 0, 3.5, 2); bLight.position.y = BQ.h + .35; bGift.add(bLight);
 
   // the wish present: opens a box where the recipient writes what they'd like for Christmas and sends it on WhatsApp
-  const WISH_NUMBER = '917736515275';
+  const WISH_KEY = '3653ba28-bce4-4c39-be6f-ec1ef8a6e935';   // Web3Forms key (public by design): delivers wishes to Kevin's inbox
+  const WISH_NUMBER = '917736515275';   // WhatsApp, offered only if the email fails
   const wishOn = !FROM || FROM.toLowerCase() === 'kevin';   // only on Kevin's own cards
   const WQ = { w: .4, h: .36, t0: 0 };
   const wGift = new THREE.Group(); wGift.position.set(-1.75, 0, 2.5); wGift.rotation.y = .5; wGift.visible = wishOn; scene.add(wGift);
@@ -1488,14 +1493,35 @@ async function main() {
   function closeWish() { $('#wishView').classList.remove('on'); }
   $('#wishClose').addEventListener('click', closeWish);
   $('#wishView').addEventListener('click', e => { if (e.target.id === 'wishView') closeWish(); });
-  $('#wishText').addEventListener('input', () => { $('#wishErr').textContent = ''; });
-  $('#wishSend').addEventListener('click', () => {
+  let wishBusy = false;
+  $('#wishText').addEventListener('input', () => { $('#wishErr').textContent = ''; $('#wishSent').classList.remove('on'); if (!wishBusy) $('#wishSend').disabled = false; });
+  $('#wishSend').addEventListener('click', async () => {
     const w = $('#wishText').value.trim();
     if (!w) { $('#wishErr').textContent = 'Write a wish first'; $('#wishText').focus(); return; }
-    const msg = `Hi ${FROM || 'Kevin'}! This Christmas I'd love: ${w} \u{1F384}`;
+    if (wishBusy) return;
+    wishBusy = true; $('#wishSend').disabled = true; $('#wishText').readOnly = true;
+    $('#wishErr').textContent = ''; $('#wishWa').hidden = true;
+    $('#wishSent').textContent = 'Sending…'; $('#wishSent').classList.add('on');
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 15000);
+    let ok = false;
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', signal: ac.signal,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ access_key: WISH_KEY, subject: `Christmas wish from ${TO}`, from_name: 'Christmas card', name: TO, wish: w }),
+      });
+      ok = r.ok && (await r.json()).success === true;
+    } catch {}
+    clearTimeout(timer);
+    wishBusy = false; $('#wishText').readOnly = false;
+    if (ok) { $('#wishSent').textContent = `Your wish has been sent to ${FROM || 'Kevin'} \u{1F384}`; track('Sent a wish by email'); }   // button stays off until the text changes
+    else { $('#wishSent').classList.remove('on'); $('#wishSend').disabled = false; $('#wishErr').textContent = "That didn't send. Try again, or use WhatsApp."; $('#wishWa').hidden = false; }
+  });
+  $('#wishWa').addEventListener('click', () => {
+    const w = $('#wishText').value.trim();
+    if (!w) { $('#wishErr').textContent = 'Write a wish first'; return; }
     track('Sent a wish on WhatsApp');
-    window.open('https://wa.me/' + WISH_NUMBER + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-    $('#wishSent').classList.add('on');
+    window.open('https://wa.me/' + WISH_NUMBER + '?text=' + encodeURIComponent(`Hi ${FROM || 'Kevin'}! This Christmas I'd love: ${w} \u{1F384}`), '_blank', 'noopener');
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('#wishView').classList.contains('on')) closeWish(); });
   function showIce() { $('#kCard').classList.remove('on'); $('#iceView').classList.add('on'); iceVid.play().catch(() => {}); }

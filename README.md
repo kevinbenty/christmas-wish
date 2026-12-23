@@ -43,4 +43,4 @@ ffmpeg -i ice_flower_full.mp4 -vf "fps=30,scale=720:1280:flags=lanczos" -c:v lib
 ```
 
 ## The wish present
-The green present with gold dots opens a box asking what the recipient would like for Christmas. "Send" opens WhatsApp with the wish typed in, addressed to `WISH_NUMBER` in `index.html`. It only appears on cards from Kevin (or with no sender name).
+The green present with gold dots opens a box asking what the recipient would like for Christmas. "Send" emails the wish through [Web3Forms](https://web3forms.com) (`WISH_KEY` in `index.html`). If that fails, a WhatsApp button appears (`WISH_NUMBER`). It only appears on cards from Kevin (or with no sender name).
