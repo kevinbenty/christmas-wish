@@ -31,19 +31,13 @@ One present under the tree is pink and glows. Tapping it opens `garden/`, a 3D f
 
 The garden is based on [Her Garden](https://github.com/Argupta99/creative-code-reels/tree/main/her-garden) by Arpita Tech AI ([@arpita_techai](https://instagram.com/arpita_techai)), adapted to play once, take the names from the link and link back to the card.
 
-## The bouquet present
-The pink dotted present with the red ribbon, at the front of the tree, opens right there in the scene: a bouquet of lilies and roses drawn in coloured letters, with a blue morpho butterfly, rises out of the box and keeps turning above it, and a card with the recipient's name appears.
+## The ice flower present
+The white present with blue stars and an ivory ribbon, at the front of the tree, opens into a frosted frame over the scene: a crystal falls onto a frozen lake and blooms into an ice flower, a field of flowers grows, the northern lights come out, and it loops. A card with the recipient's name sits under it.
 
-The animation is `bouquet.mp4`, rendered from `render/lily_bouquet.py` (based on the original script by halilcolak.dev):
+The film is `iceflower.mp4`, rendered from [ice-flower](https://github.com/koinoxlovesentropy/ice-flower) by koinoxlovesentropy (MIT licence), unchanged:
 
 ```
-cd render
 pip install -r requirements.txt
-python lily_bouquet.py --scale 1 --export web --card    # writes render/video/lily_bouquet.mp4
-```
-
-`--card` leaves out the text and the close-ups. The card uses the video cropped to the bouquet:
-
-```
-ffmpeg -i render/video/lily_bouquet.mp4 -vf "crop=1080:1400:0:200,scale=720:934" -c:v libx264 -crf 25 -pix_fmt yuv420p -movflags +faststart -an bouquet.mp4
+python ice_flower.py --video ice_flower_full.mp4
+ffmpeg -i ice_flower_full.mp4 -vf "fps=30,scale=720:1280:flags=lanczos" -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart -an iceflower.mp4
 ```
